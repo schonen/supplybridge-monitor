@@ -1,0 +1,918 @@
+apiVersion: 1
+
+groups:
+  # ============================================================
+  # RF (Relevés de Virements - PDF)
+  # ============================================================
+  - orgId: 1
+    name: rf-alertes
+    folder: RF
+    interval: 5m
+    rules:
+      - uid: rf-fichier-abandonne
+        title: RF - Fichier abandonné
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, count(*) AS n
+                FROM transfer_events
+                WHERE event_type = 'file_abandoned'
+                  AND event_ts > now() - interval '24 hours'
+                  AND flow = 'RF'
+                  AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Fichier RF abandonné sur les 24 dernières heures
+          description: Au moins un fichier RF n'a pas pu être envoyé après le nombre maximal de tentatives.
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: rf-silence
+        title: RF - Silence
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time,
+                       COALESCE(EXTRACT(EPOCH FROM now() - max(COALESCE(started_at, ended_at)))/3600, 9999) AS heures
+                FROM v_runs
+                WHERE mode = 'Production' AND flow = 'RF'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 36
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Aucun run RF depuis plus de 36 heures
+          description: Aucun run RF n'a été enregistré depuis plus de 36 heures.
+        labels:
+          severity: critical
+        isPaused: false
+
+  # ============================================================
+  # SSIS (Exports CSV quotidiens)
+  # ============================================================
+  - orgId: 1
+    name: evaluation-ssis
+    folder: SSIS
+    interval: 5m
+    rules:
+      - uid: ssis-lot-incomplet
+        title: SSIS - Lot incomplet
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, (5 - count(DISTINCT flow))::int AS manquants 
+                FROM transfer_events 
+                WHERE event_type = 'file_attempt' 
+                  AND status IN ('succes','ignore') 
+                  AND mode = 'Production' 
+                  AND flow IN ('FACTURES','OA_HEADS','OA_LINES','OPERATEURS','FOURNISSEURS') 
+                  AND event_ts > now() - interval '26 hours'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: 'Lot SSIS incomplet : au moins un des 5 CSV n''a pas ete livre'
+          description: Les 5 exports CSV (FACTURES, OA_HEADS, OA_LINES, OPERATEURS, FOURNISSEURS) sont transferes ensemble. Au moins l'un d'eux n'a ete ni envoye ni confirme identique au portail depuis 26 heures.
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: fournisseurs-silence
+        title: SSIS FOURNISSEURS - Silence
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, COALESCE(EXTRACT(EPOCH FROM now() - max(COALESCE(started_at, ended_at)))/3600, 9999) AS heures 
+                FROM v_runs 
+                WHERE flow = 'FOURNISSEURS' AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 36
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Aucun run FOURNISSEURS depuis plus de 36 heures
+          description: Aucun run FOURNISSEURS n'a ete enregistre depuis plus de 36 heures. Verifier la tache planifiee, le partage source et la connexion au portail.
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: operateurs-silence
+        title: SSIS OPERATEURS - Silence
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, COALESCE(EXTRACT(EPOCH FROM now() - max(COALESCE(started_at, ended_at)))/3600, 9999) AS heures 
+                FROM v_runs 
+                WHERE flow = 'OPERATEURS' AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 36
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Aucun run OPERATEURS depuis plus de 36 heures
+          description: Aucun run OPERATEURS n'a ete enregistre depuis plus de 36 heures. Verifier la tache planifiee, le partage source et la connexion au portail.
+        labels:
+          severity: critical
+        isPaused: false
+
+  # ============================================================
+  # OA PDF (Ordres d'Achat - PDF)
+  # ============================================================
+  - orgId: 1
+    name: evaluation-oa-pdf
+    folder: OA-PDF
+    interval: 5m
+    rules:
+      - uid: oa-pdf-silence
+        title: OA PDF - Silence
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, COALESCE(EXTRACT(EPOCH FROM now() - max(COALESCE(started_at, ended_at)))/3600, 9999) AS heures 
+                FROM v_runs 
+                WHERE flow = 'OA_PDF' AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 36
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Aucun run OA (PDF) depuis plus de 36 heures
+          description: Aucun run OA (PDF) n'a ete enregistre depuis plus de 36 heures. Verifier la tache planifiee, le partage source et la connexion au portail.
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: oa-pdf-abandonne
+        title: OA PDF - Fichier abandonne
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, count(*) AS n 
+                FROM transfer_events 
+                WHERE event_type = 'file_abandoned' 
+                  AND event_ts > now() - interval '24 hours' 
+                  AND flow = 'OA_PDF' 
+                  AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Fichier OA (PDF) abandonne ou invalide sur les 24 dernieres heures
+          description: Au moins un fichier OA (PDF) n'a pas pu etre envoye (echec definitif) ou a ete juge invalide (vide, en-tete corrompu) dans les 24 dernieres heures. Consulter l'interface de supervision, page Anomalies.
+        labels:
+          severity: critical
+        isPaused: false
+
+  # ============================================================
+  # FACTURES TIF (Documents physiques)
+  # ============================================================
+  - orgId: 1
+    name: evaluation-factures-tif
+    folder: FACTURES-TIF
+    interval: 5m
+    rules:
+      - uid: factures-tif-silence
+        title: FACTURES TIF - Silence
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, COALESCE(EXTRACT(EPOCH FROM now() - max(COALESCE(started_at, ended_at)))/3600, 9999) AS heures 
+                FROM v_runs 
+                WHERE flow = 'FACTURES_PHYSIQUES' AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 36
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Aucun run Factures (TIF) depuis plus de 36 heures
+          description: Aucun run Factures (TIF) n'a ete enregistre depuis plus de 36 heures. Verifier la tache planifiee, le partage source et la connexion au portail.
+        labels:
+          severity: critical
+        isPaused: false
+
+      - uid: factures-tif-abandonne
+        title: FACTURES TIF - Fichier abandonne
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, count(*) AS n 
+                FROM transfer_events 
+                WHERE event_type = 'file_abandoned' 
+                  AND event_ts > now() - interval '24 hours' 
+                  AND flow = 'FACTURES_PHYSIQUES' 
+                  AND mode = 'Production'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Fichier facture (TIF) abandonne ou invalide sur les 24 dernieres heures
+          description: Au moins un fichier facture (TIF) n'a pas pu etre envoye (echec definitif) ou a ete juge invalide (vide, en-tete corrompu) dans les 24 dernieres heures. Consulter l'interface de supervision, page Anomalies.
+        labels:
+          severity: critical
+        isPaused: false
+
+  # ============================================================
+  # INGESTION (Supervision de la base de données)
+  # ============================================================
+  - orgId: 1
+    name: evaluation-ingestion
+    folder: SUPERVISION
+    interval: 5m
+    rules:
+      - uid: ingestion-flux-inconnu
+        title: INGESTION - Flux inconnu
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: pg-supervision
+            model:
+              editorMode: code
+              format: time_series
+              intervalMs: 1000
+              maxDataPoints: 43200
+              rawQuery: true
+              rawSql: |
+                SELECT now() AS time, count(*) AS n 
+                FROM transfer_events 
+                WHERE flow = 'INCONNU' 
+                  AND mode = 'Production' 
+                  AND event_ts > now() - interval '24 hours'
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: B
+              type: reduce
+              reducer: last
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: Evenements recus avec un flux inconnu
+          description: Un script a envoye des evenements dont le flux est absent ou n'appartient pas aux 8 codes attendus (RF, OA_PDF, FACTURES_PHYSIQUES, FACTURES, OA_HEADS, OA_LINES, FOURNISSEURS, OPERATEURS). Verifier le champ flow des scripts de transfert.
+        labels:
+          severity: warning
+        isPaused: false

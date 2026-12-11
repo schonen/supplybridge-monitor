@@ -1,0 +1,164 @@
+# ======================================================================================================
+# Supervision M3 / Portail Fournisseur : orchestration Docker
+#
+#   docker compose up -d --build                       lance web + api + detector + grafana
+#   docker compose --profile with-db up -d             ajoute un PostgreSQL local (si le serveur n'en a pas déjà un)
+#   docker compose --profile tools run --rm migrate    applique les migrations SQL (voir DEPLOYMENT.md)
+#
+# Toute la configuration (mots de passe, SMTP, destinataires...) vient du fichier .env : copier .env.example en .env.
+# Aucun secret n'est écrit dans ce fichier.
+# ======================================================================================================
+name: supplybridge-monitor
+
+# Variables transmises à l'API ET au détecteur. Liste explicite (et non « env_file: .env ») : ces conteneurs ne
+# reçoivent jamais les mots de passe qui ne les concernent pas (Grafana, compte propriétaire de la base...).
+x-backend-env: &backend-env
+  DB_HOST: ${DB_HOST:-host.docker.internal}
+  DB_PORT: ${DB_PORT:-5432}
+  DB_NAME: ${DB_NAME:-supervision}
+  DB_USER: ${DB_USER:-supervision_api}
+  DB_PASSWORD: ${DB_PASSWORD:?définir DB_PASSWORD dans .env}
+  API_READ_KEY: ${API_READ_KEY:-}
+  API_ADMIN_KEY: ${API_ADMIN_KEY:-}
+  PORTAL_LOGIN_ID: ${PORTAL_LOGIN_ID:-}
+  PORTAL_LOGIN_SECRET: ${PORTAL_LOGIN_SECRET:-}
+  PORTAL_READONLY_ID: ${PORTAL_READONLY_ID:-}
+  PORTAL_READONLY_SECRET: ${PORTAL_READONLY_SECRET:-}
+  API_TOKEN_SECRET: ${API_TOKEN_SECRET:-}
+  API_TOKEN_TTL_HOURS: ${API_TOKEN_TTL_HOURS:-12}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+  ALERT_MIN_SEVERITY: ${ALERT_MIN_SEVERITY:-critical}
+  ALERT_MAX_AGE_HOURS: ${ALERT_MAX_AGE_HOURS:-24}
+  DETECTION_INTERVAL_MINUTES: ${DETECTION_INTERVAL_MINUTES:-60}
+  DETECTION_USE_ML: ${DETECTION_USE_ML:-true}
+  APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Douala}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # ---- Point d'entrée unique : interface + reverse proxy vers l'API et Grafana ----
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_PUBLIC_PATH: ${API_PUBLIC_PATH:-/api}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+      grafana:
+        condition: service_started
+
+  # ---- API FastAPI (jamais exposée directement : seul nginx l'atteint) ----
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      API_BEHIND_PROXY: "1"           # l'IP des clients est lue dans X-Forwarded-For posé par nginx
+    extra_hosts:
+      - "host.docker.internal:host-gateway"     # permet d'atteindre un PostgreSQL installé sur l'hôte (Linux)
+    expose:
+      - "8000"
+
+  # ---- Détection automatique (règles + z-score + Isolation Forest) et alertes e-mail ----
+  detector:
+    build: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    command: ["python", "-m", "app.ml.scheduler"]
+    healthcheck:
+      disable: true                               # pas de serveur HTTP dans ce service
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ---- Grafana : tableaux de bord et alertes ----
+  grafana:
+    image: grafana/grafana-oss:${GRAFANA_VERSION:-11.6.0}
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?définir GRAFANA_ADMIN_PASSWORD dans .env}
+      # Servi sous /grafana derrière nginx (même origine que l'interface)
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:8080/grafana/}
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      # Autorise l'intégration dans l'interface (iframe)
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SECURITY_COOKIE_SAMESITE: lax
+      # Consultation sans compte Grafana (profil « lecteur ») : désactivée par défaut
+      GF_AUTH_ANONYMOUS_ENABLED: ${GRAFANA_ANONYMOUS_VIEWER:-false}
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      # Messagerie des alertes Grafana (mêmes réglages que l'API : un seul serveur SMTP à déclarer)
+      GF_SMTP_ENABLED: ${GRAFANA_SMTP_ENABLED:-true}
+      GF_SMTP_HOST: ${SMTP_HOST:-localhost}:${SMTP_PORT:-25}
+      GF_SMTP_USER: ${SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${SMTP_FROM:-supervision@localhost}
+      GF_SMTP_FROM_NAME: Supervision M3
+      GF_SMTP_STARTTLS_POLICY: ${GRAFANA_SMTP_STARTTLS:-OpportunisticStartTLS}
+      # Variables lues par les fichiers de provisionnement (grafana/provisioning)
+      GRAFANA_DB_HOST: ${DB_HOST:-host.docker.internal}
+      GRAFANA_DB_PORT: ${DB_PORT:-5432}
+      GRAFANA_DB_NAME: ${DB_NAME:-supervision}
+      GRAFANA_DB_USER: ${GRAFANA_DB_USER:-grafana_ro}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?définir GRAFANA_DB_PASSWORD dans .env}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    expose:
+      - "3000"
+
+  # ---- Facultatif : PostgreSQL embarqué (profil with-db) ----
+  db:
+    profiles: ["with-db"]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-supervision}
+      POSTGRES_USER: ${MIGRATE_DB_USER:-supervision}
+      POSTGRES_PASSWORD: ${MIGRATE_DB_PASSWORD:?définir MIGRATE_DB_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+    ports:
+      - "127.0.0.1:5432:5432"      # accessible depuis le serveur uniquement (migrations, sauvegardes, ingestion)
+
+  # ---- Outil ponctuel : migrations SQL (profil tools) ----
+  migrate:
+    profiles: ["tools"]
+    image: postgres:16-alpine
+    entrypoint: ["sh", "/scripts/migrate.sh"]
+    environment:
+      PGHOST: ${DB_HOST:-host.docker.internal}
+      PGPORT: ${DB_PORT:-5432}
+      PGDATABASE: ${DB_NAME:-supervision}
+      PGUSER: ${MIGRATE_DB_USER:-supervision}
+      PGPASSWORD: ${MIGRATE_DB_PASSWORD:-}
+      API_DB_PASSWORD: ${DB_PASSWORD:-}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-}
+      MIGRATE_BASELINE: ${MIGRATE_BASELINE:-0}
+    volumes:
+      - ./backend/sql/migrations:/sql/migrations:ro
+      - ./scripts/db/migrate.sh:/scripts/migrate.sh:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  grafana-data:
+  pgdata:

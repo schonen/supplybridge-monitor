@@ -1,0 +1,7 @@
+# Fins de ligne : LF partout, sauf scripts Windows (PowerShell 5.1 et cmd exigent CRLF, PowerShell veut aussi un BOM UTF-8)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary

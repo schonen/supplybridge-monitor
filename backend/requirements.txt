@@ -1,0 +1,10 @@
+# Dépendances d'exécution de l'API et du détecteur.
+# Les versions minimales sont celles testées ; les mises à jour majeures doivent être validées (tests + détection).
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+psycopg2-binary>=2.9.9,<3.0     # accès PostgreSQL (pas d'ORM : les vues SQL sont la couche de lecture)
+pydantic>=2.9,<3.0
+pydantic-settings>=2.6,<3.0     # lecture typée des variables d'environnement
+PyJWT>=2.8,<3.0                 # jetons de session signés (connexion à l'interface)
+numpy>=1.26
+scikit-learn>=1.4               # Isolation Forest (détection d'anomalies multivariée)

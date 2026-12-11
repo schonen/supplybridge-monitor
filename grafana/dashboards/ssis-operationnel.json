@@ -1,0 +1,1852 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "ssis-operationnel",
+  "title": "Exports SSIS - Supervision opérationnelle",
+  "description": "Suivi et validation des 5 CSV (FOURNISSEURS, OPERATEURS, OA_HEADS, OA_LINES, FACTURES). Aucun PDF ni TIF.",
+  "tags": [
+    "supervision",
+    "csv",
+    "ssis",
+    "operationnel"
+  ],
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Supervision M3 : tous les dashboards",
+      "tags": [
+        "supervision"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
+      "icon": "external link",
+      "targetBlank": false,
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "liveNow": false,
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "version": 10,
+  "timezone": "Africa/Douala",
+  "style": "dark",
+  "weekStart": "monday",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "constant",
+        "name": "mode",
+        "label": "Mode",
+        "query": "Production",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "Production",
+          "value": "Production"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Production",
+            "value": "Production"
+          }
+        ]
+      },
+      {
+        "type": "constant",
+        "name": "seuil_retard_h",
+        "label": "Seuil de retard (h)",
+        "query": "26",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "26",
+          "value": "26"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "26",
+            "value": "26"
+          }
+        ]
+      },
+      {
+        "type": "constant",
+        "name": "fenetre_jours",
+        "label": "Fenêtre d'état (jours)",
+        "query": "30",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "30",
+          "value": "30"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "30",
+            "value": "30"
+          }
+        ]
+      },
+      {
+        "type": "custom",
+        "name": "type_csv",
+        "label": "Type de CSV",
+        "query": "FOURNISSEURS : FOURNISSEURS,OPERATEURS : OPERATEURS,OA_HEADS : OA_HEADS,OA_LINES : OA_LINES,FACTURES : FACTURES",
+        "multi": true,
+        "includeAll": true,
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "FOURNISSEURS",
+            "value": "FOURNISSEURS"
+          },
+          {
+            "selected": false,
+            "text": "OPERATEURS",
+            "value": "OPERATEURS"
+          },
+          {
+            "selected": false,
+            "text": "OA_HEADS",
+            "value": "OA_HEADS"
+          },
+          {
+            "selected": false,
+            "text": "OA_LINES",
+            "value": "OA_LINES"
+          },
+          {
+            "selected": false,
+            "text": "FACTURES",
+            "value": "FACTURES"
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Dernière exécution",
+      "description": "Début du dernier run de la routine, toutes périodes confondues.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM max(started_at)) * 1000)::bigint AS \"Dernière exécution\" FROM v_runs WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "Aucune exécution enregistrée",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Statut du dernier traitement (tous types)",
+      "description": "Statut réel du run le plus récent (un run planté est « interrompu »).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT etat AS \"Statut\" FROM v_runs_etat WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY started_at DESC LIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "ok": {
+                  "text": "ok",
+                  "color": "green",
+                  "index": 0
+                },
+                "en_cours": {
+                  "text": "en_cours",
+                  "color": "blue",
+                  "index": 1
+                },
+                "partiel": {
+                  "text": "partiel",
+                  "color": "orange",
+                  "index": 2
+                },
+                "interrompu": {
+                  "text": "interrompu",
+                  "color": "red",
+                  "index": 3
+                },
+                "erreur": {
+                  "text": "erreur",
+                  "color": "red",
+                  "index": 4
+                }
+              }
+            }
+          ],
+          "noValue": "Aucune exécution enregistrée",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Dernier run réussi",
+      "description": "Fin du dernier run avec le statut ok.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT (EXTRACT(EPOCH FROM max(ended_at)) * 1000)::bigint AS \"Dernier run réussi\" FROM v_runs WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) AND status = 'ok'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "Aucune exécution enregistrée",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Types de CSV confirmés (26 h)",
+      "description": "Même règle que l'alerte « SSIS - Lot incomplet » : envoyé ou confirmé identique sur le portail depuis le délai (seuil_retard_h).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN EXISTS (SELECT 1 FROM transfer_events WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES')) THEN (SELECT count(DISTINCT flow) FROM transfer_events WHERE event_type = 'file_attempt' AND status IN ('succes','ignore') AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND event_ts > now() - interval '${seuil_retard_h} hours') END AS \"CSV confirmés\"",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: / 5",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 5
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Âge de la dernière donnée reçue",
+      "description": "Disponibilité des informations de supervision : ancienneté du dernier événement ingéré. Seuils alignés sur les alertes (36 h).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round((EXTRACT(EPOCH FROM now() - max(event_ts)) / 3600.0)::numeric, 1) AS \"Âge (h)\" FROM transfer_events WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 26
+              },
+              {
+                "color": "red",
+                "value": 36
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Anomalies actives",
+      "description": "Anomalies non clôturées détectées par le détecteur. N/A tant qu'aucun événement n'est ingéré.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN EXISTS (SELECT 1 FROM transfer_events WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)) THEN (SELECT count(*) FROM v_anomalies WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) AND resolved = FALSE) END AS \"Anomalies\"",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Fichiers transférés",
+      "description": "Tentatives au statut succes sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE status = 'succes') END AS \"n\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Déjà présents et vérifiés",
+      "description": "Tentatives au statut ignore (fichier confirmé identique sur le portail). N/A si le script n'émet jamais ce statut ; à confirmer à la validation.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE status = 'ignore') END AS \"n\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Tentatives",
+      "description": "Nombre total de tentatives d'envoi (reprises comprises).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT NULLIF(count(*), 0) AS \"n\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Tentatives en échec",
+      "description": "Tentatives au statut echec (un fichier peut être retenté).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE status = 'echec') END AS \"n\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Fichiers abandonnés",
+      "description": "Fichiers non envoyés après le nombre maximal de tentatives (événement file_abandoned) : échec définitif.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE event_type = 'file_abandoned') END AS \"n\" FROM transfer_events WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Lignes exportées (période)",
+      "description": "Somme des lignes (champ rows des événements) des CSV transférés.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT SUM(CASE WHEN raw->>'rows' ~ '^[0-9]+$' THEN (raw->>'rows')::bigint END) AS \"Lignes\" FROM transfer_events WHERE event_type = 'file_attempt' AND status = 'succes' AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Suivi par type de CSV",
+      "description": "Une ligne par CSV, toujours les 5 types. État calculé uniquement à partir des événements réels de la fenêtre (fenetre_jours). Dernier événement = confirmation (succes ou ignore) ou échec/abandon, le plus récent.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH f AS (SELECT unnest(ARRAY['FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES']) AS flow),\nev AS (SELECT flow, event_type, status, event_ts, raw FROM transfer_events\n       WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND event_ts > now() - interval '${fenetre_jours} days'),\nla AS (SELECT flow, max(event_ts) AS ts FROM ev GROUP BY flow),\nconf AS (SELECT DISTINCT ON (flow) flow, status, event_ts, raw FROM ev\n         WHERE event_type = 'file_attempt' AND status IN ('succes','ignore') ORDER BY flow, event_ts DESC),\nfail AS (SELECT flow, max(event_ts) AS ts FROM ev WHERE status = 'echec' OR event_type = 'file_abandoned' GROUP BY flow),\nrun AS (SELECT flow, max(started_at) AS ts FROM v_runs\n        WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND started_at > now() - interval '${fenetre_jours} days' GROUP BY flow),\nan AS (SELECT flow, count(*) AS n FROM v_anomalies WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND resolved = FALSE GROUP BY flow)\nSELECT f.flow AS \"Type de CSV\",\n  CASE WHEN la.ts IS NULL AND run.ts IS NULL THEN 'Inconnu - aucune donnée'\n       WHEN fail.ts IS NOT NULL AND (conf.event_ts IS NULL OR fail.ts > conf.event_ts) THEN 'Échec du transfert'\n       WHEN conf.event_ts IS NULL THEN 'Aucun transfert confirmé'\n       WHEN conf.event_ts < now() - interval '${seuil_retard_h} hours' THEN 'En retard'\n       WHEN conf.status = 'ignore' THEN 'Présent sur le portail et vérifié'\n       ELSE 'Transfert réussi' END AS \"État du transfert\",\n  run.ts AS \"Dernier run\",\n  conf.event_ts AS \"Dernière confirmation\",\n  round((EXTRACT(EPOCH FROM now() - conf.event_ts) / 3600.0)::numeric, 1) AS \"Âge (h)\",\n  fail.ts AS \"Dernier échec\",\n  CASE WHEN conf.raw->>'rows' ~ '^[0-9]+$' THEN (conf.raw->>'rows')::bigint END AS \"Lignes\",\n  CASE WHEN la.ts IS NULL AND run.ts IS NULL THEN NULL ELSE COALESCE(an.n, 0) END AS \"Anomalies ouvertes\"\nFROM f LEFT JOIN la USING (flow) LEFT JOIN conf USING (flow) LEFT JOIN fail USING (flow) LEFT JOIN run USING (flow) LEFT JOIN an USING (flow)\nWHERE f.flow IN ($type_csv)\nORDER BY array_position(ARRAY['FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES'], f.flow)",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "État du transfert"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Transfert réussi": {
+                        "text": "Transfert réussi",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Présent sur le portail et vérifié": {
+                        "text": "Présent sur le portail et vérifié",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "En retard": {
+                        "text": "En retard",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "Échec du transfert": {
+                        "text": "Échec du transfert",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "Aucun transfert confirmé": {
+                        "text": "Aucun transfert confirmé",
+                        "color": "orange",
+                        "index": 4
+                      },
+                      "Inconnu - aucune donnée": {
+                        "text": "Inconnu - aucune donnée",
+                        "color": "text",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 230
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Âge (h)"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 26
+                    },
+                    {
+                      "color": "red",
+                      "value": 36
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Anomalies ouvertes"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lignes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 16,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "text",
+      "title": "États suivis et limites",
+      "options": {
+        "mode": "markdown",
+        "content": "**États distingués**\n\n| État | Source réelle |\n|---|---|\n| Transfert réussi | tentative `succes` |\n| Présent sur le portail et vérifié | tentative `ignore` (identique) |\n| Échec du transfert | `echec` ou `file_abandoned` plus récent |\n| Anomalie détectée | colonne *Anomalies ouvertes* |\n| Inconnu - aucune donnée | aucun événement dans la fenêtre |\n\n**Non disponibles (aucune source aujourd'hui)** : génération SSIS réussie / échouée, « CSV généré mais transfert non confirmé », validation métier du contenu, fichiers détectés / en attente. Aucun état n'est affiché pour eux.\n\nCollecte proposée : un événement `ssis_generation` (flow, statut, lignes, durée) émis par la routine qui lance le package, ou lecture de `SSISDB.catalog.executions`."
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "Résultat des envois par type de CSV (par heure)",
+      "description": "Dernier résultat connu de chaque type de CSV, heure par heure.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (date_trunc('hour', event_ts), flow) date_trunc('hour', event_ts) AS time, flow AS metric, CASE status WHEN 'succes' THEN 1 WHEN 'ignore' THEN 2 WHEN 'echec' THEN 3 END AS value FROM transfer_events WHERE event_type = 'file_attempt' AND status IN ('succes','ignore','echec') AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY date_trunc('hour', event_ts), flow, event_ts DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Transféré",
+                  "color": "green",
+                  "index": 0
+                },
+                "2": {
+                  "text": "Déjà présent et vérifié",
+                  "color": "blue",
+                  "index": 1
+                },
+                "3": {
+                  "text": "Échec",
+                  "color": "red",
+                  "index": 2
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "alignValue": "center",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 14,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Lignes exportées par type de CSV",
+      "description": "Lignes (champ rows) des CSV transférés, par jour. Vide si aucun envoi.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT $__timeGroupAlias(event_ts, '1d'), flow AS metric, SUM(CASE WHEN raw->>'rows' ~ '^[0-9]+$' THEN (raw->>'rows')::bigint END) AS \"Lignes\" FROM transfer_events WHERE event_type = 'file_attempt' AND status = 'succes' AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 14,
+        "y": 18,
+        "w": 10,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Derniers runs",
+      "description": "50 derniers runs de la période. Code de sortie = code de la routine ; Statut = état réel.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT started_at AS \"Début\", flow AS \"Type de CSV\", etat AS \"Statut\", exit_code AS \"Code de sortie\", fichiers_ok AS \"Fichiers OK\", fichiers_ko AS \"Échecs\", round((duree_ms / 1000.0)::numeric, 1) AS \"Durée (s)\" FROM v_runs_etat WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY started_at DESC LIMIT 50",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statut"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "en_cours": {
+                        "text": "en_cours",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "partiel": {
+                        "text": "partiel",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "interrompu": {
+                        "text": "interrompu",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "erreur": {
+                        "text": "erreur",
+                        "color": "red",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Code de sortie"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Durée des runs (s)",
+      "description": "Durée de chaque run terminé de la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT started_at AS time, flow AS metric, duree_ms / 1000.0 AS \"Durée (s)\" FROM v_runs WHERE $__timeFilter(started_at) AND duree_ms IS NOT NULL AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 14,
+        "y": 26,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Anomalies ouvertes",
+      "description": "20 dernières anomalies non clôturées (indépendant de la période). Le champ file_name est à confirmer dans v_anomalies (voir validation).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT detected_at AS \"Détectée\", flow AS \"Type de CSV\", rule_name AS \"Règle\", severity AS \"Sévérité\", score AS \"Score\", file_name AS \"Fichier\", description AS \"Description\" FROM v_anomalies WHERE mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) AND resolved = FALSE ORDER BY detected_at DESC LIMIT 20",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sévérité"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "low": {
+                        "text": "low",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "medium": {
+                        "text": "medium",
+                        "color": "yellow",
+                        "index": 1
+                      },
+                      "high": {
+                        "text": "high",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "critical": {
+                        "text": "critical",
+                        "color": "red",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Dernières erreurs rencontrées",
+      "description": "Échecs et abandons de la période. Le détail est le JSON brut de l'événement : aucun nom de champ n'est supposé.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT event_ts AS \"Date\", flow AS \"Type de CSV\", event_type AS \"Événement\", status AS \"Statut\", run_id AS \"Run\", raw::text AS \"Détail (JSON brut)\" FROM transfer_events WHERE (status = 'echec' OR event_type = 'file_abandoned') AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY event_ts DESC LIMIT 20",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 0,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Historique récent des opérations",
+      "description": "30 derniers événements ingérés (toutes natures).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT event_ts AS \"Date\", flow AS \"Type de CSV\", event_type AS \"Événement\", status AS \"Statut\", run_id AS \"Run\", raw::text AS \"Détail (JSON brut)\" FROM transfer_events WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow IN ('FOURNISSEURS', 'OPERATEURS', 'OA_HEADS', 'OA_LINES', 'FACTURES') AND flow IN ($type_csv) ORDER BY event_ts DESC LIMIT 30",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 21,
+      "gridPos": {
+        "x": 12,
+        "y": 43,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    }
+  ]
+}

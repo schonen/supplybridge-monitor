@@ -1,0 +1,27 @@
+apiVersion: 1
+
+# Où partent les alertes Grafana : un point de contact « e-mail » et la politique de notification par défaut.
+#
+# Les destinataires viennent de la variable ALERT_EMAIL_TO (fichier .env), la même que celle du détecteur.
+# Le serveur SMTP est configuré dans docker-compose.yml (variables GF_SMTP_*, issues de SMTP_* du .env).
+#
+# VÉRIFICATION après le premier démarrage : Grafana > Alerting > Contact points > supervision-email > « Test ».
+# Si l'adresse affichée est littéralement ${ALERT_EMAIL_TO}, l'interpolation n'a pas eu lieu : saisir l'adresse ici.
+contactPoints:
+  - orgId: 1
+    name: supervision-email
+    receivers:
+      - uid: supervision-email
+        type: email
+        settings:
+          addresses: ${ALERT_EMAIL_TO}
+          singleEmail: true          # un seul message pour tous les destinataires
+        disableResolveMessage: false # prévient aussi quand le problème disparaît
+
+policies:
+  - orgId: 1
+    receiver: supervision-email
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 30s          # attend 30 s pour regrouper les alertes simultanées dans un seul e-mail
+    group_interval: 5m
+    repeat_interval: 4h      # rappel toutes les 4 h tant que l'alerte persiste

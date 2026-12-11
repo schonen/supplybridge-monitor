@@ -1,0 +1,1579 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "factures-historique",
+  "title": "Factures - Analyse historique",
+  "description": "Historique des transferts TIF (Factures fournisseurs). Flux strict : FACTURES_PHYSIQUES.",
+  "tags": [
+    "factures",
+    "historique",
+    "supervision"
+  ],
+  "links": [
+    {
+      "type": "dashboards",
+      "title": "Supervision M3 : tous les dashboards",
+      "tags": [
+        "supervision"
+      ],
+      "asDropdown": true,
+      "includeVars": false,
+      "keepTime": false,
+      "icon": "external link",
+      "targetBlank": false,
+      "tooltip": "",
+      "url": ""
+    }
+  ],
+  "liveNow": false,
+  "refresh": "",
+  "schemaVersion": 39,
+  "version": 10,
+  "timezone": "Africa/Douala",
+  "style": "dark",
+  "weekStart": "monday",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "constant",
+        "name": "mode",
+        "label": "Mode",
+        "query": "Production",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "Production",
+          "value": "Production"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Production",
+            "value": "Production"
+          }
+        ]
+      },
+      {
+        "type": "constant",
+        "name": "fuseau",
+        "label": "Fuseau",
+        "query": "Africa/Douala",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "Africa/Douala",
+          "value": "Africa/Douala"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Africa/Douala",
+            "value": "Africa/Douala"
+          }
+        ]
+      },
+      {
+        "type": "constant",
+        "name": "seuil_interruption_h",
+        "label": "Seuil d'interruption (h)",
+        "query": "36",
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": false,
+          "text": "36",
+          "value": "36"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "36",
+            "value": "36"
+          }
+        ]
+      },
+      {
+        "type": "custom",
+        "name": "granularite",
+        "label": "Granularité",
+        "query": "Jour : day,Semaine : week,Mois : month",
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "selected": true,
+          "text": "Jour",
+          "value": "day"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "Jour",
+            "value": "day"
+          },
+          {
+            "selected": false,
+            "text": "Semaine",
+            "value": "week"
+          },
+          {
+            "selected": false,
+            "text": "Mois",
+            "value": "month"
+          }
+        ]
+      },
+      {
+        "type": "custom",
+        "name": "statut",
+        "label": "Statut du fichier",
+        "query": "Transféré : succes,Déjà présent : ignore,Échec : echec",
+        "multi": true,
+        "includeAll": true,
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "allValue": ".*",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "Transféré",
+            "value": "succes"
+          },
+          {
+            "selected": false,
+            "text": "Déjà présent",
+            "value": "ignore"
+          },
+          {
+            "selected": false,
+            "text": "Échec",
+            "value": "echec"
+          }
+        ]
+      },
+      {
+        "type": "custom",
+        "name": "etat",
+        "label": "Statut du run",
+        "query": "ok : ok,partiel : partiel,interrompu : interrompu,erreur : erreur,en cours : en_cours",
+        "multi": true,
+        "includeAll": true,
+        "hide": 0,
+        "skipUrlSync": false,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "allValue": ".*",
+        "options": [
+          {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          },
+          {
+            "selected": false,
+            "text": "ok",
+            "value": "ok"
+          },
+          {
+            "selected": false,
+            "text": "partiel",
+            "value": "partiel"
+          },
+          {
+            "selected": false,
+            "text": "interrompu",
+            "value": "interrompu"
+          },
+          {
+            "selected": false,
+            "text": "erreur",
+            "value": "erreur"
+          },
+          {
+            "selected": false,
+            "text": "en cours",
+            "value": "en_cours"
+          }
+        ]
+      },
+      {
+        "type": "textbox",
+        "name": "recherche_fichier",
+        "label": "Nom du fichier (texte)",
+        "query": "",
+        "hide": 0,
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Runs",
+      "description": "Nombre de runs sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT NULLIF(count(*), 0) AS n FROM v_runs_etat WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Taux de réussite des runs",
+      "description": "Runs ok / runs terminés. N/A si aucun run terminé : jamais 100 % par défaut.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(100.0 * count(*) FILTER (WHERE etat = 'ok') / NULLIF(count(*) FILTER (WHERE etat <> 'en_cours'), 0), 1) AS \"%\" FROM v_runs_etat WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 98
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Taux de réussite des tentatives",
+      "description": "(succes + ignore) / toutes les tentatives de la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT round(100.0 * count(*) FILTER (WHERE status IN ('succes','ignore')) / NULLIF(count(*), 0), 1) AS \"%\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 98
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 3,
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Fichiers transférés",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE status = 'succes') END AS n FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Réussis après reprise",
+      "description": "Fichiers envoyés avec succès à partir de la 2e tentative.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE status = 'succes' AND attempt::int > 1) END AS n FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 5,
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Fichiers abandonnés",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN count(*) = 0 THEN NULL ELSE count(*) FILTER (WHERE event_type = 'file_abandoned') END AS n FROM transfer_events WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES'",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [],
+          "noValue": "N/A",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Fichiers par ${granularite} et par résultat",
+      "description": "Volumes par jour, semaine ou mois (variable Granularité).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', event_ts AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, count(*) FILTER (WHERE status = 'succes') AS \"Transférés\", count(*) FILTER (WHERE status = 'ignore') AS \"Déjà présents\", count(*) FILTER (WHERE status = 'echec') AS \"Tentatives en échec\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND status ~ '^(${statut:pipe})$' GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Taux de réussite des tentatives par ${granularite} (%)",
+      "description": "Valeur absente (et non 0 ou 100) quand il n'y a aucune tentative.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', event_ts AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, round(100.0 * count(*) FILTER (WHERE status IN ('succes','ignore')) / NULLIF(count(*), 0), 1) AS \"Taux de réussite (%)\" FROM v_file_attempts WHERE $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 8,
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Runs par ${granularite} et par statut",
+      "description": "Un run planté (aucun run_end) est compté en « interrompu ».",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', started_at AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, count(*) FILTER (WHERE etat = 'ok') AS \"ok\", count(*) FILTER (WHERE etat = 'partiel') AS \"partiel\", count(*) FILTER (WHERE etat = 'interrompu') AS \"interrompu\", count(*) FILTER (WHERE etat = 'erreur') AS \"erreur\" FROM v_runs_etat WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND etat ~ '^(${etat:pipe})$' GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Durées moyennes par ${granularite} (s)",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', started_at AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, round((avg(duree_ms) / 1000.0)::numeric, 2) AS \"Durée moyenne d'un run (s)\" FROM v_runs WHERE $__timeFilter(started_at) AND status = 'ok' AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', event_ts AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, round((avg(attempt_duration_ms) / 1000.0)::numeric, 2) AS \"Durée moyenne d'un envoi réussi (s)\" FROM v_file_attempts WHERE status = 'succes' AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY 1 ORDER BY 1",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Comparaison avec la période précédente",
+      "description": "La période précédente a la même durée que celle du sélecteur de temps, juste avant. Vide si la base ne contient rien sur ces deux périodes.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH q AS (SELECT $__timeFrom()::timestamptz AS t0, $__timeTo()::timestamptz AS t1, $__timeFrom()::timestamptz - ($__timeTo()::timestamptz - $__timeFrom()::timestamptz) AS tp),\na AS (SELECT count(*) FILTER (WHERE event_ts >= q.t0) AS n_c, count(*) FILTER (WHERE event_ts < q.t0) AS n_p,\n  count(*) FILTER (WHERE event_ts >= q.t0 AND status = 'succes') AS s_c, count(*) FILTER (WHERE event_ts < q.t0 AND status = 'succes') AS s_p,\n  count(*) FILTER (WHERE event_ts >= q.t0 AND status = 'echec') AS e_c, count(*) FILTER (WHERE event_ts < q.t0 AND status = 'echec') AS e_p\n  FROM v_file_attempts, q WHERE mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND event_ts >= q.tp AND event_ts < q.t1),\nr AS (SELECT count(*) FILTER (WHERE started_at >= q.t0) AS r_c, count(*) FILTER (WHERE started_at < q.t0) AS r_p,\n  count(*) FILTER (WHERE started_at >= q.t0 AND etat NOT IN ('ok','en_cours')) AS k_c, count(*) FILTER (WHERE started_at < q.t0 AND etat NOT IN ('ok','en_cours')) AS k_p\n  FROM v_runs_etat, q WHERE mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND started_at >= q.tp AND started_at < q.t1)\nSELECT v.i AS \"Indicateur\", v.c AS \"Période sélectionnée\", v.p AS \"Période précédente\", v.c - v.p AS \"Écart\"\nFROM a, r, LATERAL (VALUES\n  ('Runs', NULLIF(r.r_c, 0)::numeric, NULLIF(r.r_p, 0)::numeric),\n  ('Runs non ok', CASE WHEN r.r_c = 0 THEN NULL ELSE r.k_c END::numeric, CASE WHEN r.r_p = 0 THEN NULL ELSE r.k_p END::numeric),\n  ('Tentatives', NULLIF(a.n_c, 0)::numeric, NULLIF(a.n_p, 0)::numeric),\n  ('Fichiers transférés', CASE WHEN a.n_c = 0 THEN NULL ELSE a.s_c END::numeric, CASE WHEN a.n_p = 0 THEN NULL ELSE a.s_p END::numeric),\n  ('Tentatives en échec', CASE WHEN a.n_c = 0 THEN NULL ELSE a.e_c END::numeric, CASE WHEN a.n_p = 0 THEN NULL ELSE a.e_p END::numeric),\n  ('Taux d''échec des tentatives (%)', round(100.0 * a.e_c / NULLIF(a.n_c, 0), 1), round(100.0 * a.e_p / NULLIF(a.n_p, 0), 1))\n) AS v(i, c, p)\nWHERE (a.n_c + a.n_p + r.r_c + r.r_p) > 0",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Écart"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Interruptions détectées (silences entre deux runs)",
+      "description": "Écarts entre deux runs consécutifs supérieurs au seuil (variable seuil_interruption_h, alignée sur les alertes de silence : 36 h).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT prev_ts AS \"Dernière exécution avant\", started_at AS \"Reprise\", round((EXTRACT(EPOCH FROM started_at - prev_ts) / 3600.0)::numeric, 1) AS \"Interruption (h)\" FROM (SELECT started_at, flow, lag(started_at) OVER (PARTITION BY flow ORDER BY started_at) AS prev_ts FROM v_runs WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES') t WHERE prev_ts IS NOT NULL AND started_at - prev_ts > interval '${seuil_interruption_h} hours' ORDER BY started_at DESC LIMIT 50",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Interruption (h)"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 72
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 12,
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Anomalies récurrentes (par règle)",
+      "description": "Règles déclenchées au moins deux fois sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT rule_name AS \"Règle\", mode() WITHIN GROUP (ORDER BY severity) AS \"Sévérité fréquente\", count(*) AS \"Occurrences\", count(*) FILTER (WHERE resolved = FALSE) AS \"Ouvertes\", min(detected_at) AS \"Première\", max(detected_at) AS \"Dernière\" FROM v_anomalies WHERE $__timeFilter(detected_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY rule_name HAVING count(*) >= 2 ORDER BY \"Occurrences\" DESC LIMIT 20",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 13,
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Anomalies par ${granularite} et par gravité",
+      "description": "",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('${granularite}', detected_at AT TIME ZONE '${fuseau}') AT TIME ZONE '${fuseau}' AS time, severity AS metric, count(*) AS value FROM v_anomalies WHERE $__timeFilter(detected_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY 1, 2 ORDER BY 1",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "mappings": [],
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Tentatives nécessaires par fichier envoyé avec succès",
+      "description": "1 = envoyé du premier coup ; au-delà = reprise après erreur.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT attempt::text AS \"Tentatives\", count(*) AS \"Fichiers\" FROM v_file_attempts WHERE status = 'succes' AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' GROUP BY attempt ORDER BY attempt",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "auto",
+        "xTickLabelRotation": 0,
+        "showValue": "auto",
+        "stacking": "none",
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Runs (filtrés par statut)",
+      "description": "Historique des 100 derniers runs correspondant au filtre Statut du run.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT started_at AS \"Début\", etat AS \"Statut\", exit_code AS \"Code de sortie\", fichiers_ok AS \"Fichiers OK\", fichiers_ko AS \"Échecs\", round((duree_ms / 1000.0)::numeric, 1) AS \"Durée (s)\" FROM v_runs_etat WHERE $__timeFilter(started_at) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND etat ~ '^(${etat:pipe})$' ORDER BY started_at DESC LIMIT 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statut"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "ok": {
+                        "text": "ok",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "en_cours": {
+                        "text": "en_cours",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "partiel": {
+                        "text": "partiel",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "interrompu": {
+                        "text": "interrompu",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "erreur": {
+                        "text": "erreur",
+                        "color": "red",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 8,
+        "y": 44,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    },
+    {
+      "type": "table",
+      "title": "Journal des envois (filtrable)",
+      "description": "Une ligne par tentative. La recherche texte porte sur tout le JSON de l'événement : aucun nom de champ n'est supposé.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "pg-supervision"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT event_ts AS \"Date\", status AS \"Statut\", run_id AS \"Run\", raw::text AS \"Détail (JSON brut)\" FROM transfer_events WHERE event_type = 'file_attempt' AND $__timeFilter(event_ts) AND mode = '${mode}' AND flow = 'FACTURES_PHYSIQUES' AND status ~ '^(${statut:pipe})$' AND raw::text ILIKE '%' || ${recherche_fichier:sqlstring} || '%' ORDER BY event_ts DESC LIMIT 100",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Aucune donnée disponible",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Statut"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "succes": {
+                        "text": "succes",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "ignore": {
+                        "text": "ignore",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "echec": {
+                        "text": "echec",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        }
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 52,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "pg-supervision"
+      }
+    }
+  ]
+}

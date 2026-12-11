@@ -1,0 +1,22 @@
+# Serveur FTP de TEST local, pour essayer les scripts de transfert PowerShell sans toucher à la production.
+# Identifiants fictifs, écoute sur 127.0.0.1 uniquement. Lancement : docker compose -f scripts/test-ftp/docker-compose.yml up -d
+name: supervision-test
+
+services:
+  ftp-test:
+    image: stilliard/pure-ftpd:latest
+    container_name: ftp-test
+    ports:
+      - "127.0.0.1:21:21"
+      - "127.0.0.1:30000-30009:30000-30009"
+    environment:
+      PUBLICHOST: "127.0.0.1"
+      FTP_USER_NAME: "testuser"
+      FTP_USER_PASS: "testpass"
+      FTP_USER_HOME: "/home/testuser"
+    volumes:
+      - ftp_data:/home/testuser
+    restart: unless-stopped
+
+volumes:
+  ftp_data:

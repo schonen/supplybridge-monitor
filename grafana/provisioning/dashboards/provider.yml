@@ -1,0 +1,13 @@
+apiVersion: 1
+
+# Charge automatiquement tous les fichiers JSON du dossier grafana/dashboards (monté dans le conteneur).
+providers:
+  - name: supervision
+    orgId: 1
+    type: file
+    disableDeletion: true          # un dashboard provisionné ne peut pas être supprimé depuis l'interface
+    allowUiUpdates: false          # toute modification passe par le dépôt Git (traçabilité)
+    updateIntervalSeconds: 60
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

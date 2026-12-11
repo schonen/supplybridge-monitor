@@ -1,0 +1,22 @@
+apiVersion: 1
+
+# Source de données PostgreSQL de Grafana, provisionnée (reproductible, rien à configurer à la main).
+#  - uid FIXE : les dashboards et les règles d'alerte y font référence ; ils fonctionnent donc sur tout serveur.
+#  - compte en LECTURE SEULE (grafana_ro, créé par la migration 012), jamais le propriétaire de la base.
+#  - adresse et mot de passe lus dans l'environnement du conteneur (variables GRAFANA_DB_*, définies dans .env).
+datasources:
+  - name: PostgreSQL-Supervision
+    uid: pg-supervision
+    type: postgres
+    access: proxy
+    url: ${GRAFANA_DB_HOST}:${GRAFANA_DB_PORT}
+    database: ${GRAFANA_DB_NAME}
+    user: ${GRAFANA_DB_USER}
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
+    jsonData:
+      sslmode: disable        # passer à "require" si PostgreSQL impose TLS
+      postgresVersion: 1600
+      timescaledb: false
+    isDefault: true
+    editable: false

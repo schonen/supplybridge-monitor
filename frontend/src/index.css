@@ -1,0 +1,419 @@
+/* ==========================================================================
+   index.css : fondations de la charte Boissons du Cameroun
+   Rouge · Jaune · Blanc · Noir (anthracite)
+
+   Ce fichier porte ce qui est commun à toutes les pages : variables de marque,
+   typographie, cartes, formulaires, boutons et pastilles d'état.
+   La mise en page (en-tête, menu latéral, tableaux, pages) est dans App.css,
+   chargé juste après.
+   ========================================================================== */
+
+:root {
+  /* Couleurs de marque (échantillonnées sur le logo officiel) */
+  --red: #d9101c;
+  --red-dark: #a80c16;
+  --red-tint: #fdecec;
+  --red-soft: #f28b91;
+  --yellow: #fdd000;
+  --yellow-hover: #efc300;
+  --yellow-soft: #fff8d6;
+
+  /* Neutres : anthracite et gris chauds, jamais de bleu ardoise */
+  --ink: #2a2a2c;
+  --ink-2: #55555a;
+  --ink-3: #6b6b70;
+  --line: #e7e5e1;
+  --line-strong: #cfcdc8;
+  --bg: #f6f5f2;
+  --white: #ffffff;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --topbar: 76px;
+  --side: 252px;
+
+  --font-display: "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* ---------- Cartes et en-têtes de page ---------- */
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.count {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--yellow-soft);
+  border-left: 4px solid var(--yellow);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.muted {
+  color: var(--ink-3);
+  font-size: 0.85rem;
+}
+
+.error {
+  margin-bottom: 1.1rem;
+  padding: 0.8rem 1rem;
+  background: var(--red-tint);
+  border: 1px solid #f3b7bb;
+  border-left: 4px solid var(--red);
+  border-radius: var(--radius-sm);
+  color: var(--red-dark);
+  font-weight: 500;
+}
+
+/* ---------- Formulaires et boutons ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  min-width: 150px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(253, 208, 0, 0.55);
+}
+
+input[type="checkbox"] {
+  min-width: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--red);
+}
+
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.55rem;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.05s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--yellow-hover);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button.secondary {
+  background: var(--white);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+button.secondary:hover:not(:disabled) {
+  background: #f1f0ed;
+  border-color: var(--ink-2);
+}
+
+button.danger {
+  background: var(--red);
+  color: #fff;
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--red-dark);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Clôturer : action décisive, noire. Rouvrir : action secondaire. */
+button.btn-resolve {
+  background: var(--ink);
+  color: #fff;
+}
+
+button.btn-resolve:hover:not(:disabled) {
+  background: #000;
+}
+
+button.btn-resolve::before {
+  content: "\2713";
+  font-weight: 800;
+}
+
+button.btn-reopen::before {
+  content: "\21BA";
+  font-weight: 800;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--radius-sm);
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--yellow-hover);
+}
+
+.btn.dark {
+  background: var(--ink);
+  color: #fff;
+}
+
+.btn.dark:hover {
+  background: #000;
+}
+
+/* ---------- Badges de statut ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.badge.critical {
+  background: var(--red); /* rouge */
+  color: #fff;
+}
+.badge.high {
+  background: #ea580c; /* orange */
+  color: #fff;
+  border-color: transparent;
+}
+.badge.medium {
+  background: var(--yellow); /* jaune */
+  color: var(--ink);
+}
+.badge.low {
+  background: #16a34a; /* vert */
+  color: #fff;
+}
+
+/* État : Clôturée = noir plein avec coche ; Ouverte = contour rouge avec point */
+.badge.ok {
+  background: var(--ink);
+  color: #fff;
+}
+.badge.ok::before {
+  content: "\2713";
+  font-weight: 800;
+}
+.badge.warn {
+  background: var(--white);
+  border-color: var(--red);
+  color: var(--red);
+}
+.badge.warn::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* ---------- Compléments communs ---------- */
+
+/* Indicateur de chargement : l'animation était référencée sans être définie */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+/* Titre de page : sous-titre explicatif sous le h2 d'une carte */
+.card .lead {
+  margin: -0.55rem 0 1rem;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  max-width: 78ch;
+}
+
+/* Retour d'une action réussie (pendant du bloc .error) */
+.success {
+  margin-bottom: 1.1rem;
+  padding: 0.8rem 1rem;
+  background: #eaf6ee;
+  border: 1px solid #b9e0c5;
+  border-left: 4px solid #16a34a;
+  border-radius: var(--radius-sm);
+  color: #14532d;
+  font-weight: 500;
+}
+
+/* Champ avec pictogramme (connexion) */
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon input {
+  width: 100%;
+  padding-left: 2.5rem;
+}
+
+.input-with-icon .field-icon {
+  position: absolute;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.input-with-icon .field-icon svg,
+.input-with-icon .reveal svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.input-with-icon button.reveal {
+  position: absolute;
+  right: 0.4rem;
+  padding: 0.35rem;
+  background: none;
+  border: 0;
+  color: var(--ink-3);
+}
+
+.input-with-icon button.reveal:hover:not(:disabled) {
+  background: none;
+  color: var(--ink);
+}
